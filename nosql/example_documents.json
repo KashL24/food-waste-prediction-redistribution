@@ -1,0 +1,31 @@
+{
+  "prediction_results": {
+    "prediction_id": "PRED001",
+    "donor_id": 1,
+    "food_category": "Cooked Food",
+    "predicted_surplus_kg": 18.5,
+    "model_name": "RandomForestRegressor",
+    "model_version": "1.0",
+    "features": {
+      "day_of_week": 5,
+      "historical_average": 15.2
+    },
+    "created_at": "ISODate"
+  },
+  "donation_events": {
+    "donation_id": 501,
+    "event_type": "STATUS_UPDATED",
+    "old_status": "AVAILABLE",
+    "new_status": "RESERVED",
+    "timestamp": "ISODate",
+    "actor_id": 101
+  },
+  "prediction_history": {
+    "donor_id": 1,
+    "predicted_quantity": 18.5,
+    "actual_quantity": 20.0,
+    "absolute_error": 1.5,
+    "model_version": "1.0",
+    "created_at": "ISODate"
+  }
+}

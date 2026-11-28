@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+frontend/next-env.d.ts
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and generated ML artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+ml-service/model.pkl
+ml-service/data/demo_surplus.csv
+ml-service/artifacts/
+
+# Local editor and OS files
+.DS_Store
+.vscode/
+.idea/
+*.log

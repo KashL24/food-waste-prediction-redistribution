@@ -1,0 +1,57 @@
+Test run: 2026-11-15 10:01:02 UTC  | PostgreSQL 16, Node 22, Python 3.13 | MongoDB NOT available in the test sandbox (event logging is best-effort and was skipped)
+
+=== 1. Database tests (psql -f database/tests.sql) ===
+D01 | PASS | negative quantity rejected by CHECK
+D02 | PASS | expiry before preparation rejected
+D03 | PASS | duplicate email rejected by UNIQUE
+D04 | PASS | malformed email rejected by CHECK
+D05 | PASS | plain-text (non-bcrypt-length) password rejected
+D06 | PASS | invalid role rejected
+D07 | PASS | request for missing donation rejected
+D08 | PASS | over-booking blocked by trigger
+D09 | PASS | donor profile for non-DONOR user rejected by trigger
+D10 | PASS | pickup agent must be PICKUP_AGENT (trigger)
+D11 | PASS | latitude out of range rejected
+D12 | PASS | status change writes audit row (trigger)
+D13 | PASS | calculate_expiry_priority buckets
+D14 | PASS | full-text search finds "biryani"
+D15 | PASS | pickup DELIVERED cascades to FULFILLED + DISTRIBUTED
+D16 | PASS | sp_expire_overdue marks overdue donations EXPIRED
+D17 | PASS | views and GIN/B-tree indexes exist
+TOTAL: 17 passed, 0 failed
+
+=== 2. End-to-end API tests (npm test) ===
+ok 1 - T-A1 login succeeds for each of the 4 roles and rejects wrong password
+ok 2 - T-A2 unauthenticated API call is rejected (401)
+ok 3 - T-A3 role-based authorization (403)
+ok 4 - T-A4 page protection: /admin redirects anonymous and wrong-role users
+ok 5 - T-A5 registration: validation, hashing, duplicate email
+ok 6 - T-A6 donation validation (negative qty, expiry before prep, past expiry)
+ok 7 - T-A7 full-text search finds the new donation; category/urgency filters work
+ok 8 - T-A8 over-booking rejected; concurrent requests cannot exceed quantity (row lock)
+ok 9 - T-A9 only the owning donor can review a request; accept works
+ok 10 - T-A10 admin assigns agent; agent cannot skip states; delivery cascades to FULFILLED/DISTRIBUTED
+ok 11 - T-A11 donor can edit/withdraw; donation with no requests is deleted
+ok 12 - T-A12 analytics returns KPIs, category chart data and audit trail
+ok 13 - T-A13 expiry sweep endpoint is admin only
+ok 14 - T-A14 ML prediction is non-negative (and 5xx-safe if service down)
+# tests 14
+# pass 14
+# fail 0
+
+=== 3. ML model metrics (ml-service/artifacts/metrics.json) ===
+{
+  "model": "RandomForestRegressor",
+  "rf_mae": 2.578,
+  "rf_rmse": 3.213,
+  "rf_r2": 0.725,
+  "baseline_mae": 5.083,
+  "rows": 10950,
+  "data": "synthetic demo"
+}
+=== 4. DDL/DML demo scripts ===
+psql:database/ddl_demo.sql:5: NOTICE:  table "demo_food_category" does not exist, skipping
+ddl_demo.sql: OK
+dml_demo.sql: OK
+queries.sql: all queries OK
+Re-run after adding admin 'Add pickup agent' (and fixing test T-A10 to use the logged-in agent): 15 of 15 API tests pass.

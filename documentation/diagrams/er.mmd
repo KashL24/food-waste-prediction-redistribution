@@ -1,0 +1,82 @@
+erDiagram
+    APP_USER ||--o| DONOR : "is profile of"
+    APP_USER ||--o| RECIPIENT : "is profile of"
+    APP_USER ||--o{ PICKUP : "agent performs"
+    LOCATION ||--o{ DONOR : "located at"
+    LOCATION ||--o{ RECIPIENT : "located at"
+    DONOR ||--o{ FOOD_DONATION : "lists"
+    FOOD_DONATION ||--o{ RESCUE_REQUEST : "receives"
+    RECIPIENT ||--o{ RESCUE_REQUEST : "makes"
+    RESCUE_REQUEST ||--o| PICKUP : "fulfilled by"
+    FOOD_DONATION ||--o{ DONATION_STATUS_AUDIT : "logged in"
+    APP_USER {
+        int user_id PK
+        varchar name
+        varchar email UK
+        text password_hash
+        varchar phone
+        varchar role
+        timestamp created_at
+    }
+    LOCATION {
+        int location_id PK
+        text address
+        varchar city
+        varchar pincode
+        numeric latitude
+        numeric longitude
+    }
+    DONOR {
+        int donor_id PK
+        int user_id FK
+        int location_id FK
+        varchar organization_name
+        varchar donor_type
+    }
+    RECIPIENT {
+        int recipient_id PK
+        int user_id FK
+        int location_id FK
+        varchar organization_name
+        varchar recipient_type
+        numeric required_capacity
+    }
+    FOOD_DONATION {
+        int donation_id PK
+        int donor_id FK
+        varchar food_name
+        varchar food_category
+        text description
+        numeric quantity
+        varchar unit
+        timestamp prepared_at
+        timestamp expiry_at
+        varchar status
+        tsvector search_vector
+    }
+    RESCUE_REQUEST {
+        int request_id PK
+        int recipient_id FK
+        int donation_id FK
+        numeric requested_quantity
+        timestamp request_date
+        varchar priority
+        varchar status
+        timestamp responded_at
+        text note
+    }
+    PICKUP {
+        int pickup_id PK
+        int request_id FK
+        int agent_user_id FK
+        timestamp pickup_time
+        timestamp delivery_time
+        varchar status
+    }
+    DONATION_STATUS_AUDIT {
+        bigint audit_id PK
+        int donation_id
+        varchar old_status
+        varchar new_status
+        timestamp changed_at
+    }

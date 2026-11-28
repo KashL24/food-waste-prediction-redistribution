@@ -1,0 +1,8 @@
+flowchart LR
+  B[Browser<br/>Next.js pages<br/>React UI] -->|HTTPS + httpOnly JWT cookie| M[Next.js middleware<br/>role check on pages]
+  M --> R[Next.js Route Handlers<br/>/api/*  validation + RBAC]
+  R -->|parameterised SQL<br/>transactions, CALL procedures| P[(PostgreSQL<br/>users, donations, requests,<br/>pickups, views, triggers, FTS)]
+  R -->|events, predictions,<br/>aggregations| N[(MongoDB<br/>donation_events<br/>prediction_results<br/>prediction_history)]
+  R -->|POST /predict| ML[FastAPI ML service<br/>Random Forest model]
+  ML -.->|loads| F[(model.joblib)]
+  P -.->|donor history features| R
